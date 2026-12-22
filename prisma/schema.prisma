@@ -1,0 +1,319 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  USER
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+enum PartnershipStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  EXPIRED
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLATION_REQUESTED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ---------- Access control ----------
+model Role {
+  id          String   @id @default(cuid())
+  name        RoleName @unique
+  label       String
+  permissions String[] // e.g. events:write, bookings:read, *
+  users       User[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  phone        String?
+  passwordHash String
+  avatarUrl    String?
+  city         String?
+  emergencyContact String?
+  marketingOptIn Boolean @default(false)
+  isActive     Boolean   @default(true)
+  roleId       String
+  role         Role      @relation(fields: [roleId], references: [id])
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  bookings      Booking[]
+  reviews       Review[]
+  favorites     Favorite[]
+  submissions   Media[]        @relation("MediaSubmitter")
+  notifications Notification[]
+}
+
+// ---------- Catalogue ----------
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  tagline     String?
+  imageUrl    String?
+  sortOrder   Int     @default(0)
+  events      Event[]
+}
+
+model Resort {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  tagline       String?
+  description   String
+  location      String
+  address       String?
+  latitude      Float?
+  longitude     Float?
+  mapQuery      String?
+  coverImage    String
+  amenities     String[]
+  accommodations Json    @default("[]") // [{name, description, sleeps, priceFrom}]
+  contactName   String?
+  contactEmail  String?
+  contactPhone  String?
+  website       String?
+  isFeatured    Boolean  @default(false)
+  isPublished   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  events       Event[]
+  media        Media[]
+  partnership  Partnership?
+}
+
+model Partnership {
+  id            String            @id @default(cuid())
+  resortId      String            @unique
+  resort        Resort            @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  status        PartnershipStatus @default(PENDING)
+  agreementRef  String?
+  permissionNotes String?
+  documentUrl   String?
+  validFrom     DateTime?
+  validUntil    DateTime?
+  approvedById  String?
+  approvedAt    DateTime?
+  updatedAt     DateTime          @updatedAt
+}
+
+model Event {
+  id            String      @id @default(cuid())
+  title         String
+  slug          String      @unique
+  summary       String
+  description   String
+  coverImage    String
+  coverVideo    String?
+  startDate     DateTime
+  durationDays  Int         @default(2)
+  durationNights Int        @default(1)
+  categoryId    String
+  category      Category    @relation(fields: [categoryId], references: [id])
+  resortId      String
+  resort        Resort      @relation(fields: [resortId], references: [id])
+  activities    String[]
+  schedule      Json        @default("[]") // [{day, time, title, detail}]
+  accommodation String?
+  food          String?
+  amenities     String[]
+  pricePerPerson Int        // INR, whole rupees
+  maxParticipants Int
+  bookedSlots   Int         @default(0)
+  bookingDeadline DateTime?
+  faqs          Json        @default("[]") // [{q, a}]
+  difficulty    String?
+  status        EventStatus @default(DRAFT)
+  isFeatured    Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  bookings  Booking[]
+  reviews   Review[]
+  media     Media[]
+  favorites Favorite[]
+
+  @@index([status, startDate])
+}
+
+// ---------- Bookings & payments ----------
+model Booking {
+  id            String        @id @default(cuid())
+  reference     String        @unique
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  eventId       String
+  event         Event         @relation(fields: [eventId], references: [id])
+  seats         Int
+  amount        Int           // total INR
+  status        BookingStatus @default(PENDING_PAYMENT)
+  notes         String?
+  cancellationReason String?
+  cancellationRequestedAt DateTime?
+  expiresAt     DateTime?     // seat hold expiry while payment pending
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  participants Participant[]
+  payments     Payment[]
+
+  @@index([userId])
+  @@index([eventId, status])
+}
+
+model Participant {
+  id        String  @id @default(cuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fullName  String
+  age       Int
+  gender    String?
+  phone     String?
+  email     String?
+  idType    String?
+  idNumber  String?
+  dietary   String?
+  medicalNotes String?
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String
+  booking           Booking       @relation(fields: [bookingId], references: [id])
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  razorpaySignature String?
+  amount            Int           // INR
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  method            String?
+  refundedAmount    Int           @default(0)
+  failureReason     String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+// ---------- Media, reviews, favourites ----------
+model Media {
+  id          String           @id @default(cuid())
+  type        MediaType        @default(IMAGE)
+  url         String
+  thumbnailUrl String?
+  caption     String?
+  eventId     String?
+  event       Event?           @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  resortId    String?
+  resort      Resort?          @relation(fields: [resortId], references: [id], onDelete: SetNull)
+  submitterId String?
+  submitter   User?            @relation("MediaSubmitter", fields: [submitterId], references: [id], onDelete: SetNull)
+  isCommunity Boolean          @default(false)
+  isHighlight Boolean          @default(false) // previous-event highlight / showcase
+  status      ModerationStatus @default(APPROVED)
+  createdAt   DateTime         @default(now())
+
+  @@index([status, isCommunity])
+}
+
+model Review {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id])
+  eventId   String
+  event     Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  rating    Int
+  title     String?
+  body      String
+  status    ModerationStatus @default(PENDING)
+  featured  Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@unique([userId, eventId])
+}
+
+model Favorite {
+  userId  String
+  eventId String
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event   Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, eventId])
+}
+
+// ---------- Engagement & CMS ----------
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?  // null => admin broadcast / system
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  audience  String   @default("USER") // USER | ADMIN | ALL
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ContentBlock {
+  key       String   @id // e.g. home.hero, about.story
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  isResolved Boolean @default(false)
+  createdAt DateTime @default(now())
+}

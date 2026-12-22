@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: auto; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body { @apply bg-paper text-ink font-sans antialiased; font-feature-settings: "ss01", "cv11"; }
+::selection { background: #2F4A3A; color: #FBFAF7; }
+:focus-visible { outline: 2px solid #2F4A3A; outline-offset: 3px; border-radius: 6px; }
+
+@layer components {
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-wider2 text-forest; }
+  .h-display { @apply font-display font-light tracking-tight leading-[1.02]; }
+  .container-x { @apply mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-14; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-dark { @apply bg-ink text-paper hover:bg-forest; }
+  .btn-green { @apply bg-forest text-paper hover:bg-forest-dark; }
+  .btn-line { @apply border border-ink/25 text-ink hover:border-forest hover:text-forest; }
+  .btn-light { @apply bg-paper text-ink hover:bg-white; }
+  .input { @apply w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15 placeholder:text-stone/70; }
+  .label { @apply mb-1.5 block text-xs font-medium text-charcoal; }
+  .link-u { @apply relative after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100; }
+}
+
+/* Organic masks — the signature of the visual system */
+.mask-arch { border-radius: 999px 999px 28px 28px; }
+.mask-arch-rev { border-radius: 28px 28px 999px 999px; }
+.mask-leaf { border-radius: 0 160px 0 160px; }
+.mask-leaf-rev { border-radius: 160px 0 160px 0; }
+.mask-blob { border-radius: 58% 42% 46% 54% / 52% 44% 56% 48%; }
+.mask-blob-2 { border-radius: 42% 58% 60% 40% / 48% 56% 44% 52%; }
+.mask-pill { border-radius: 999px; }
+.mask-soft { border-radius: 36px 120px 36px 120px; }
+.mask-tab { border-radius: 28px 28px 28px 72px; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.prose-ww p { @apply mb-5 leading-[1.85] text-charcoal/90; }
+
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

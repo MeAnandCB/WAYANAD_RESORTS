@@ -122,7 +122,7 @@ async function main() {
   if (!firstRun || !DEMO) { console.log("Catalogue synced (camping · trekking · exploring). Existing bookings, reviews and media left untouched."); return; }
 
   // ---- Bookings, payments & reviews for the demo guest ----
-  const paid = await db.booking.create({ data: { reference: "WW-DEMO0001", userId: demo!.id, eventId: past1!.id, seats: 2, amount: past1.pricePerPerson * 2, status: "CONFIRMED",
+  const paid = await db.booking.create({ data: { reference: "WW-DEMO0001", userId: demo!.id, eventId: past1!.id, seats: 2, amount: past1!.pricePerPerson * 2, status: "CONFIRMED",
     participants: { create: [{ fullName: "Aarav Menon", age: 29, gender: "Male", phone: "9000011111" }, { fullName: "Diya Menon", age: 27, gender: "Female" }] } } });
   await db.payment.create({ data: { bookingId: paid.id, razorpayOrderId: "order_seed_0001", razorpayPaymentId: "pay_seed_0001", amount: paid.amount, status: "PAID", method: "upi" } });
   await db.review.create({ data: { userId: demo!.id, eventId: past1!.id, rating: 5, title: "The best night sky of my life", body: "Perfectly run — the fire, the food, the quiet. We never once felt like we were on a 'tour'. Already booked the next one.", status: "APPROVED", featured: true } });

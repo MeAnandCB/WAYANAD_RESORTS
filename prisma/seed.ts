@@ -2,10 +2,17 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const db = new PrismaClient();
+// SEED_DEMO_DATA=false → production-safe seed: roles, admin, categories, camp sites and upcoming trips only.
+// No sample guests, bookings, reviews, community photos or past trips (so a live site never shows invented guests).
+const DEMO = process.env.SEED_DEMO_DATA !== "false";
 const U = (id: string, w = 2400) => (id.startsWith("/") ? id : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=88`); // "/images/…" = file in public/
 const day = (n: number, h = 16) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 0, 0, 0); return d; };
 
 async function main() {
+  // Fail fast, before touching the database.
+  const sp = process.env.SEED_ADMIN_PASSWORD ?? "";
+  if (!DEMO && (sp === "" || sp === "ChangeMe#2026" || sp.length < 12))
+    throw new Error("Production seed (SEED_DEMO_DATA=false) needs SEED_ADMIN_PASSWORD set to your own strong password (12+ chars, not the README default).");
   // ---- Roles ----
   const all = ["events:write", "resorts:write", "media:write", "reviews:write", "users:write", "notifications:write", "bookings:write", "payments:read", "content:write", "reports:read"];
   const roles = {
@@ -18,7 +25,7 @@ async function main() {
   const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@wayanadwild.in").toLowerCase();
   const adminPw = process.env.SEED_ADMIN_PASSWORD ?? "ChangeMe#2026";
   await db.user.upsert({ where: { email: adminEmail }, update: {}, create: { name: "Site Admin", email: adminEmail, passwordHash: await bcrypt.hash(adminPw, 12), roleId: roles.SUPER_ADMIN.id } });
-  const demo = await db.user.upsert({
+  const demo = !DEMO ? null : await db.user.upsert({
     where: { email: "guest@example.com" }, update: {},
     create: { name: "Aarav Menon", email: "guest@example.com", phone: "+91 90000 11111", city: "Bengaluru", passwordHash: await bcrypt.hash("Guest#12345", 12), roleId: roles.USER.id },
   });
@@ -109,22 +116,22 @@ async function main() {
   await ev({ title: "Monsoon Hill Camp (draft)", slug: "monsoon-edge-camp", summary: "Work in progress.", description: "Draft trip to show the admin workflow.", coverImage: U("photo-1517824806704-9040b037703b", 1600), startDate: day(80), categoryId: C.camping, resortId: resorts["cloudrest-estate"], pricePerPerson: 6999, maxParticipants: 20, status: "DRAFT", activities: [], amenities: [], schedule: [], faqs: [] });
 
   // ---- Past trips (highlights) ----
-  const past1 = await ev({ title: "Winter Solstice Bonfire Camp", slug: "winter-solstice-bonfire-camp", summary: "Our longest night, by the lake.", description: "A sold-out night of bonfire stories, live folk music and sunrise chai.", coverImage: U("photo-1475483768296-6163e08872a1", 2000), startDate: day(-40), categoryId: C.camping, resortId: resorts["banasura-lakeside-camp"], pricePerPerson: 6999, maxParticipants: 24, bookedSlots: 24, status: "COMPLETED", activities: ["Bonfire", "Live folk music"], amenities: [], schedule: [], faqs: [] });
-  const past2 = await ev({ title: "Chembra Monsoon Trek", slug: "chembra-monsoon-trek", summary: "A misty ascent in the rains.", description: "The green season, as it should be seen.", coverImage: U("photo-1551632811-561732d1e306", 2000), startDate: day(-95), categoryId: C.trekking, resortId: resorts["chembra-ridge-retreat"], pricePerPerson: 4499, maxParticipants: 16, bookedSlots: 16, status: "COMPLETED", activities: [], amenities: [], schedule: [], faqs: [] });
+  const past1 = !DEMO ? null : await ev({ title: "Winter Solstice Bonfire Camp", slug: "winter-solstice-bonfire-camp", summary: "Our longest night, by the lake.", description: "A sold-out night of bonfire stories, live folk music and sunrise chai.", coverImage: U("photo-1475483768296-6163e08872a1", 2000), startDate: day(-40), categoryId: C.camping, resortId: resorts["banasura-lakeside-camp"], pricePerPerson: 6999, maxParticipants: 24, bookedSlots: 24, status: "COMPLETED", activities: ["Bonfire", "Live folk music"], amenities: [], schedule: [], faqs: [] });
+  const past2 = !DEMO ? null : await ev({ title: "Chembra Monsoon Trek", slug: "chembra-monsoon-trek", summary: "A misty ascent in the rains.", description: "The green season, as it should be seen.", coverImage: U("photo-1551632811-561732d1e306", 2000), startDate: day(-95), categoryId: C.trekking, resortId: resorts["chembra-ridge-retreat"], pricePerPerson: 4499, maxParticipants: 16, bookedSlots: 16, status: "COMPLETED", activities: [], amenities: [], schedule: [], faqs: [] });
 
-  if (!firstRun) { console.log("Catalogue synced (camping · trekking · exploring). Existing bookings, reviews and media left untouched."); return; }
+  if (!firstRun || !DEMO) { console.log("Catalogue synced (camping · trekking · exploring). Existing bookings, reviews and media left untouched."); return; }
 
   // ---- Bookings, payments & reviews for the demo guest ----
-  const paid = await db.booking.create({ data: { reference: "WW-DEMO0001", userId: demo.id, eventId: past1.id, seats: 2, amount: past1.pricePerPerson * 2, status: "CONFIRMED",
+  const paid = await db.booking.create({ data: { reference: "WW-DEMO0001", userId: demo!.id, eventId: past1!.id, seats: 2, amount: past1.pricePerPerson * 2, status: "CONFIRMED",
     participants: { create: [{ fullName: "Aarav Menon", age: 29, gender: "Male", phone: "9000011111" }, { fullName: "Diya Menon", age: 27, gender: "Female" }] } } });
   await db.payment.create({ data: { bookingId: paid.id, razorpayOrderId: "order_seed_0001", razorpayPaymentId: "pay_seed_0001", amount: paid.amount, status: "PAID", method: "upi" } });
-  await db.review.create({ data: { userId: demo.id, eventId: past1.id, rating: 5, title: "The best night sky of my life", body: "Perfectly run — the fire, the food, the quiet. We never once felt like we were on a 'tour'. Already booked the next one.", status: "APPROVED", featured: true } });
+  await db.review.create({ data: { userId: demo!.id, eventId: past1!.id, rating: 5, title: "The best night sky of my life", body: "Perfectly run — the fire, the food, the quiet. We never once felt like we were on a 'tour'. Already booked the next one.", status: "APPROVED", featured: true } });
   const guests = await Promise.all(["Meera Nair", "Rohan Das", "Sana Iqbal"].map(async (name, i) => db.user.create({ data: { name, email: `guest${i}@example.com`, passwordHash: await bcrypt.hash("Guest#12345", 10), roleId: roles.USER.id } })));
   const quotes = ["Slow mornings, hot chai, and a trek guide who knew every bird. Unforgettable.", "Everything — tents, food, safety — was handled so well. Felt like a boutique expedition.", "I came to switch off. The lake, the fire and the people did the rest."];
   for (const [i, g] of guests.entries()) {
-    const b = await db.booking.create({ data: { reference: `WW-DEMO000${i + 2}`, userId: g.id, eventId: [past1.id, past2.id, past1.id][i], seats: 1, amount: 5000, status: "CONFIRMED", participants: { create: [{ fullName: g.name, age: 30 }] } } });
+    const b = await db.booking.create({ data: { reference: `WW-DEMO000${i + 2}`, userId: g.id, eventId: [past1!.id, past2!.id, past1!.id][i], seats: 1, amount: 5000, status: "CONFIRMED", participants: { create: [{ fullName: g.name, age: 30 }] } } });
     await db.payment.create({ data: { bookingId: b.id, razorpayOrderId: `order_seed_000${i + 2}`, razorpayPaymentId: `pay_seed_000${i + 2}`, amount: 5000, status: "PAID" } });
-    await db.review.create({ data: { userId: g.id, eventId: [past1.id, past2.id, past1.id][i], rating: 5 - (i === 1 ? 1 : 0), body: quotes[i], status: "APPROVED", featured: true } });
+    await db.review.create({ data: { userId: g.id, eventId: [past1!.id, past2!.id, past1!.id][i], rating: 5 - (i === 1 ? 1 : 0), body: quotes[i], status: "APPROVED", featured: true } });
   }
 
   // ---- Media ----
@@ -133,18 +140,18 @@ async function main() {
     ["photo-1537225228614-56cc3556d7ed", "Hammock hour at camp"], ["photo-1448375240586-882707db888b", "Into the misty forest"], ["photo-1551632811-561732d1e306", "On the trail to the summit"], ["photo-1517824806704-9040b037703b", "Tent under the Milky Way"],
   ];
   for (const [i, [id, caption]] of community.entries())
-    await db.media.create({ data: { type: "IMAGE", url: U(id, 1400), caption, isCommunity: true, submitterId: i % 2 ? demo.id : guests[0].id, eventId: i % 3 === 0 ? past1.id : null, status: "APPROVED" } });
-  await db.media.create({ data: { type: "IMAGE", url: U("photo-1504280390367-361c6d9f38f4", 1400), caption: "Pending moderation example", isCommunity: true, submitterId: demo.id, status: "PENDING" } });
+    await db.media.create({ data: { type: "IMAGE", url: U(id, 1400), caption, isCommunity: true, submitterId: i % 2 ? demo!.id : guests[0].id, eventId: i % 3 === 0 ? past1!.id : null, status: "APPROVED" } });
+  await db.media.create({ data: { type: "IMAGE", url: U("photo-1504280390367-361c6d9f38f4", 1400), caption: "Pending moderation example", isCommunity: true, submitterId: demo!.id, status: "PENDING" } });
   // Videos (open-licence sample clips) — replace with your own from the admin Gallery.
   const vids = [
-    ["https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "Highlights · Solstice Camp", past1.id],
-    ["https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "Trail notes · Chembra", past2.id],
+    ["https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "Highlights · Solstice Camp", past1!.id],
+    ["https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "Trail notes · Chembra", past2!.id],
   ] as const;
   for (const [url, caption, eventId] of vids) await db.media.create({ data: { type: "VIDEO", url, thumbnailUrl: U("photo-1478131143081-80f7f84ca84d", 1200), caption, eventId, isHighlight: true, status: "APPROVED" } });
   for (const [i, id] of ["photo-1475483768296-6163e08872a1", "photo-1478131143081-80f7f84ca84d", "photo-1537905569824-f89f14cceb68"].entries())
-    await db.media.create({ data: { type: "IMAGE", url: U(id, 1400), caption: `Solstice Camp ${i + 1}`, eventId: past1.id, isHighlight: true } });
+    await db.media.create({ data: { type: "IMAGE", url: U(id, 1400), caption: `Solstice Camp ${i + 1}`, eventId: past1!.id, isHighlight: true } });
 
-  await db.notification.create({ data: { title: "Welcome", body: "Thanks for joining Wayanad Wild. Your first trip is one booking away.", userId: demo.id } });
+  await db.notification.create({ data: { title: "Welcome", body: "Thanks for joining Wayanad Wild. Your first trip is one booking away.", userId: demo!.id } });
   console.log(`Seeded. Admin: ${adminEmail} / ${adminPw}   ·   Demo guest: guest@example.com / Guest#12345`);
 }
 main().finally(() => db.$disconnect());

@@ -4,9 +4,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Close, Menu } from "./icons";
+import Logo from "./Logo";
 import { cn } from "@/lib/utils";
 
-const links = [["Camps & Treks", "/events"], ["Camp Sites", "/resorts"], ["Community", "/community"], ["Films", "/videos"], ["About", "/about"], ["Contact", "/contact"]];
+const links = [["Experiences", "/events"], ["Camp Sites", "/resorts"], ["Community", "/community"], ["About", "/about"], ["Contact", "/contact"]];
 
 export default function Navbar({ user }: { user: { name: string; isStaff: boolean } | null }) {
   const path = usePathname();
@@ -31,9 +32,8 @@ export default function Navbar({ user }: { user: { name: string; isStaff: boolea
       <motion.header animate={{ y: hidden ? "-100%" : 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className={cn("fixed inset-x-0 top-0 z-50 transition-colors duration-500", scrolled ? "bg-paper/85 backdrop-blur-md border-b border-ink/5" : "bg-transparent", overHero ? "text-paper" : "text-ink")}>
         <div className="container-x flex h-20 items-center justify-between">
-          <Link href="/" className="group flex items-center gap-2.5" aria-label="Wayanad Wild home">
-            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" className="transition-transform duration-700 group-hover:rotate-[24deg]"><path d="M16 3c6 5 9 9.5 9 14a9 9 0 0 1-18 0c0-4.500 3-9 9-14Z" stroke="currentColor" strokeWidth="1.4" /><path d="M16 29V12M16 20l5-4M16 24l-5-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-            <span className="font-display text-xl tracking-tight">Wayanad <em className="font-light">Wild</em></span>
+          <Link href="/" className={cn("block shrink-0", overHero && "drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]")} aria-label="മുക്കുറ്റി home">
+            <Logo className="h-14" />
           </Link>
           <nav className="hidden items-center gap-8 text-sm lg:flex" aria-label="Main">
             {links.map(([l, h]) => <Link key={h} href={h} className={cn("link-u", path.startsWith(h) && "after:scale-x-100")}>{l}</Link>)}
@@ -46,7 +46,7 @@ export default function Navbar({ user }: { user: { name: string; isStaff: boolea
                 <button onClick={logout} className="text-sm opacity-70 hover:opacity-100">Sign out</button>
               </>
             ) : <Link href="/login" className="link-u text-sm">Sign in</Link>}
-            <Link href="/events" className={cn("btn !py-2.5", overHero ? "btn-light" : "btn-dark")}>Book a trip</Link>
+            <Link href="/events" className={cn("btn !py-2.5", "btn-ember")}>See the program</Link>
           </div>
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu width={26} height={26} /></button>
         </div>

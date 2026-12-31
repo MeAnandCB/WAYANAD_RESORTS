@@ -9,7 +9,7 @@ export default async function Contact() {
       <Reveal>
         <p className="eyebrow">Contact</p><h1 className="h-display mt-4 text-5xl sm:text-7xl">Let's plan <em className="text-forest">your escape.</em></h1>
         <dl className="mt-12 space-y-7 text-sm">
-          <div><dt className="eyebrow">Email</dt><dd className="mt-2 text-lg"><a className="link-u" href={`mailto:${c.email}`}>{c.email}</a></dd></div>
+          {c.email && <div><dt className="eyebrow">Email</dt><dd className="mt-2 text-lg"><a className="link-u" href={`mailto:${c.email}`}>{c.email}</a></dd></div>}
           <div><dt className="eyebrow">Phone</dt><dd className="mt-2 text-lg"><a className="link-u" href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></dd></div>
           <div><dt className="eyebrow">WhatsApp</dt><dd className="mt-2 text-lg"><a className="link-u" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${c.whatsapp}`}>Message us</a></dd></div>
           <div><dt className="eyebrow">Base</dt><dd className="mt-2 text-lg text-charcoal/80">{c.address}</dd></div>

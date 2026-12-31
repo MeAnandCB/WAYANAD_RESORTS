@@ -9,7 +9,7 @@ export const GET = route(async (req) => {
   await requirePermission("reports:read");
   const type = new URL(req.url).searchParams.get("type") ?? "bookings";
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Wayanad Wild";
+  wb.creator = "Mukkutti";
   const ws = wb.addWorksheet(type);
   const sheet = (cols: [string, number][], rows: unknown[][]) => {
     ws.columns = cols.map(([header, width]) => ({ header, width }));

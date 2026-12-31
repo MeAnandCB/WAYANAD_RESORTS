@@ -21,7 +21,7 @@ export async function listEvents(f: EventFilters = {}, take = 60) {
   if (f.q) where.OR = [{ title: { contains: f.q, mode: "insensitive" } }, { summary: { contains: f.q, mode: "insensitive" } }];
   const orderBy: Prisma.EventOrderByWithRelationInput =
     f.sort === "price-asc" ? { pricePerPerson: "asc" } : f.sort === "price-desc" ? { pricePerPerson: "desc" } : { startDate: f.past ? "desc" : "asc" };
-  const rows = await db.event.findMany({ where, orderBy, take, include: { category: true, resort: { select: { name: true, slug: true, location: true } } } });
+  const rows = await db.event.findMany({ where, orderBy: [{ isComingSoon: "desc" }, orderBy], take, include: { category: true, resort: { select: { name: true, slug: true, location: true } } } });
   return rows.map(withSlots);
 }
 

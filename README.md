@@ -23,8 +23,7 @@ Seeded logins (change immediately in production):
 
 | Role | Email | Password |
 |---|---|---|
-| Super admin | `admin@wayanadwild.in` | `ChangeMe#2026` (from `SEED_ADMIN_*` in `.env`) |
-| Guest | `guest@example.com` | `Guest#12345` |
+| Super admin | `admin@wayanadwild.in` | your `SEED_ADMIN_PASSWORD` (from `.env`) |
 
 ### Payments in development
 With **no** `RAZORPAY_KEY_ID/SECRET` set and `NODE_ENV !== production`, checkout runs in a clearly-labelled **demo mode** (simulated payment, same seat-hold/confirmation logic) so you can test the whole flow. In production this mode does not exist — bookings return "payments unavailable" until real keys are configured.

@@ -13,14 +13,16 @@ body { @apply bg-paper text-ink font-sans antialiased; font-feature-settings: "s
 :focus-visible { outline: 2px solid #2F4A3A; outline-offset: 3px; border-radius: 6px; }
 
 @layer components {
-  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-wider2 text-forest; }
-  .h-display { @apply font-display font-light tracking-tight leading-[1.02]; }
+  .eyebrow { @apply text-[11px] font-bold uppercase tracking-wider2 text-ember; }
+  .h-display { @apply font-display font-bold leading-[1.02]; letter-spacing: -0.035em; }
+  .h-display em { @apply font-accent font-normal italic; letter-spacing: -0.015em; }
   .container-x { @apply mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-14; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none; }
   .btn-dark { @apply bg-ink text-paper hover:bg-forest; }
   .btn-green { @apply bg-forest text-paper hover:bg-forest-dark; }
   .btn-line { @apply border border-ink/25 text-ink hover:border-forest hover:text-forest; }
-  .btn-light { @apply bg-paper text-ink hover:bg-white; }
+  .btn-light { @apply bg-paper text-ink hover:bg-sand; }
+  .btn-ember { @apply bg-ember text-white hover:bg-ember-dark hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(196,83,15,.7)]; }
   .input { @apply w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15 placeholder:text-stone/70; }
   .label { @apply mb-1.5 block text-xs font-medium text-charcoal; }
   .link-u { @apply relative after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100; }
@@ -37,8 +39,18 @@ body { @apply bg-paper text-ink font-sans antialiased; font-feature-settings: "s
 .mask-soft { border-radius: 36px 120px 36px 120px; }
 .mask-tab { border-radius: 28px 28px 28px 72px; }
 
+/* Campfire embers rising through the hero and closing scene */
+.ember-dot { position: absolute; bottom: -8px; border-radius: 999px; background: #FFB067; box-shadow: 0 0 10px 2px rgba(240,138,60,.75); opacity: 0; animation: ember-rise linear infinite; }
+@keyframes ember-rise {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  12% { opacity: .95; }
+  55% { transform: translate3d(var(--drift), -28vh, 0) scale(.8); opacity: .6; }
+  100% { transform: translate3d(calc(var(--drift) * -.4), -62vh, 0) scale(.3); opacity: 0; }
+}
+
+
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .prose-ww p { @apply mb-5 leading-[1.85] text-charcoal/90; }
 
-@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) { .ember-dot { display: none; } * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

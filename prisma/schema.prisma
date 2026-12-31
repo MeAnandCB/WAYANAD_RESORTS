@@ -168,6 +168,7 @@ model Event {
   difficulty    String?
   status        EventStatus @default(DRAFT)
   isFeatured    Boolean     @default(false)
+  isComingSoon  Boolean     @default(false) // announced: date, price and booking are hidden
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 

@@ -18,7 +18,7 @@ export const POST = route(async (req) => {
     await lockEvent(tx, d.eventId);
     await releaseExpiredHolds(tx, d.eventId);
     const ev = await tx.event.findUnique({ where: { id: d.eventId }, include: { resort: true } });
-    if (!ev || ev.status !== "PUBLISHED" || !ev.resort.isPublished) throw new ApiError(404, "This event isn't open for booking");
+    if (!ev || ev.status !== "PUBLISHED" || !ev.resort.isPublished || ev.isComingSoon) throw new ApiError(404, "This event isn't open for booking");
     if (ev.startDate <= new Date()) throw new ApiError(400, "This event has already started");
     if (ev.bookingDeadline && ev.bookingDeadline <= new Date()) throw new ApiError(400, "Booking for this event has closed");
     const left = ev.maxParticipants - ev.bookedSlots;

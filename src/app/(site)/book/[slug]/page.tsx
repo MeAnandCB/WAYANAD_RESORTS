@@ -9,7 +9,7 @@ export default async function Book({ params }: { params: Promise<{ slug: string 
   const [e, user] = await Promise.all([getEvent(slug), getUser()]);
   if (!e) notFound();
   if (!user) redirect(`/login?next=/book/${slug}`);
-  if (e.status !== "PUBLISHED" || e.available <= 0 || e.startDate <= new Date() || (e.bookingDeadline && e.bookingDeadline <= new Date())) redirect(`/events/${slug}`);
+  if (e.isComingSoon || e.status !== "PUBLISHED" || e.available <= 0 || e.startDate <= new Date() || (e.bookingDeadline && e.bookingDeadline <= new Date())) redirect(`/events/${slug}`);
   return (
     <div className="container-x pb-10 pt-36">
       <p className="eyebrow">Reserve</p><h1 className="h-display mb-12 mt-3 text-5xl">Almost there.</h1>

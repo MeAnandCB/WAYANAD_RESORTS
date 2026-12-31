@@ -55,6 +55,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       { name: "maxParticipants", label: "Maximum participants", type: "number", required: true, half: true },
       { name: "difficulty", label: "Difficulty", type: "select", options: opt("EASY", "MODERATE", "CHALLENGING"), half: true },
       { name: "isFeatured", label: "Feature on homepage", type: "bool", half: true },
+      { name: "isComingSoon", label: "Coming soon (hides date, price and booking)", type: "bool", half: true },
       { name: "activities", label: "Activities", type: "tags", help: "Press Enter after each" },
       { name: "amenities", label: "Amenities included", type: "tags" },
       { name: "accommodation", label: "Accommodation details", type: "textarea" },

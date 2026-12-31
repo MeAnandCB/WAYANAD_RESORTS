@@ -58,7 +58,7 @@ export default function BookingFlow({ event, user }: { event: { id: string; titl
     }
     if (!(await loadRazorpay())) { setBusy(false); return setErr("Couldn't load the payment window. Check your connection and try again."); }
     const rz = new window.Razorpay!({
-      key: o.keyId, amount: o.amount * 100, currency: "INR", order_id: o.orderId, name: "Wayanad Wild", description: o.eventTitle, prefill: o.prefill, theme: { color: "#2F4A3A" },
+      key: o.keyId, amount: o.amount * 100, currency: "INR", order_id: o.orderId, name: "Mukkutti", description: o.eventTitle, prefill: o.prefill, theme: { color: "#2F4A3A" },
       handler: finish, modal: { ondismiss: () => { setBusy(false); setErr("Payment wasn't completed. Your seats are held for a few minutes — press Pay to try again."); } },
     });
     rz.on("payment.failed", (r: any) => { setBusy(false); setErr(r?.error?.description ?? "Payment failed. Please try again."); });

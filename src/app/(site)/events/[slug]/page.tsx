@@ -11,6 +11,7 @@ import MediaGrid from "@/components/MediaGrid";
 import GoogleMap from "@/components/GoogleMap";
 import FavoriteButton from "@/components/FavoriteButton";
 import EventCard from "@/components/EventCard";
+import ProgramDetail from "@/components/ProgramDetail";
 import { Cal, Check, Pin, Star, Users } from "@/components/icons";
 import { getContent } from "@/lib/content";
 
@@ -24,6 +25,10 @@ export default async function EventPage({ params }: P) {
   const { slug } = await params;
   const e = await getEvent(slug);
   if (!e) notFound();
+  if (e.isComingSoon) {
+    const [hero, contact] = await Promise.all([getContent("home.hero"), getContent("site.contact")]);
+    return <ProgramDetail program={e} image={hero.image} contact={contact} />;
+  }
   const [user, policy, more] = await Promise.all([getUser(), getContent("site.policy"), listEvents({ category: undefined }, 4)]);
   const saved = user ? !!(await db.favorite.findUnique({ where: { userId_eventId: { userId: user.id, eventId: e.id } } })) : false;
   const canReview = user ? !!(await db.booking.findFirst({ where: { userId: user.id, eventId: e.id, status: "CONFIRMED" } })) && e.startDate < new Date() : false;

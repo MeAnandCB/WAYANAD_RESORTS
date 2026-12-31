@@ -10,8 +10,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:demo": "tsx prisma/demo.ts",
     "db:setup": "prisma db push && tsx prisma/seed.ts",
-    "typecheck": "tsc --noEmit",
-    "vercel-build": "prisma generate && DATABASE_URL=\"$DATABASE_URL_UNPOOLED\" prisma db push --skip-generate && next build && tsx prisma/release.ts && tsx prisma/seed.ts"
+    "typecheck": "tsc --noEmit"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

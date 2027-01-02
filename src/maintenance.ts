@@ -1,6 +1,6 @@
 // The screen visitors see on the live site while work is in progress.
 // Set MAINTENANCE to false and deploy to open the site again.
-export const MAINTENANCE = true;
+export const MAINTENANCE = false;
 
 export const maintenancePage = `<!doctype html>
 <html lang="ml">

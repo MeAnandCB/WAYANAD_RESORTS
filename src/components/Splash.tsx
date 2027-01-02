@@ -17,7 +17,7 @@ const stages = [
   { f: "grow-4", w: 250, h: 286, at: 1.85, out: 2.9 },
 ];
 
-/** Home page only. Mounted in the site layout so it sits above the header and outside the page transition. */
+/** Home page only, and not on phones, where it delayed the first view. Mounted in the site layout so it sits above the header and outside the page transition. */
 export default function Splash() {
   return usePathname() === "/" ? <Intro /> : null;
 }
@@ -40,7 +40,7 @@ function Intro() {
     const replay = new URLSearchParams(location.search).has("splash");
     let seen = false;
     try { seen = !!sessionStorage.getItem(KEY); } catch {}
-    if (!replay && (seen || matchMedia("(prefers-reduced-motion: reduce)").matches)) { played = true; setShow(false); return; }
+    if (!replay && (seen || matchMedia("(prefers-reduced-motion: reduce), (max-width: 639px)").matches)) { played = true; setShow(false); return; }
     document.documentElement.classList.remove("splash-seen");
     let live = true;
     const go = () => live && setReady(true);
@@ -64,7 +64,7 @@ function Intro() {
     <AnimatePresence>
       {show && (
         <motion.div id="splash" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Welcome" onClick={leave}
-          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-white"
+          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-white max-sm:hidden"
           initial={{ clipPath: "circle(150% at 50% 50%)" }} exit={{ clipPath: "circle(0% at 50% 50%)" }} transition={{ duration: 0.9, ease }}>
           {ready && <Scene />}
           <button ref={skip} onClick={leave} className="btn btn-line absolute bottom-6 right-6 !px-5 !py-2">Skip intro</button>

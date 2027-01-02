@@ -7,6 +7,7 @@ import Testimonials from "@/components/Testimonials";
 import SubscribeForm from "@/components/SubscribeForm";
 import Upcoming from "@/components/home/Upcoming";
 import Gallery from "@/components/home/Gallery";
+import ExploreTeaser from "@/components/home/ExploreTeaser";
 import { LineReveal, Magnetic, Marquee, ParallaxImage, Reveal, Stagger, StaggerItem } from "@/components/ui/motion";
 import { Arrow, Insta } from "@/components/icons";
 import { communityMedia, listEvents, testimonials } from "@/lib/queries";
@@ -47,9 +48,11 @@ export default async function Home() {
       <Marquee items={["Gather session", "Trekking", "Campfire & music", "Storytelling", "Night jamming", "New friends"]} />
 
       <section id="experiences" className="container-x scroll-mt-20 py-24 lg:py-32">
-        <SectionHead eyebrow="Upcoming experiences" title={<>Pick your weekend. <em className="text-forest">Bring yourself.</em></>} href="/events" cta="Full calendar" className="mb-10" />
+        <SectionHead eyebrow="Upcoming experiences" title={<>Pick your weekend. <em className="text-forest">Bring yourself.</em></>} href={events.length > 1 ? "/events" : undefined} cta="Full calendar" className="mb-10" />
         <Upcoming events={events} saved={saved} />
       </section>
+
+      <ExploreTeaser />
 
       {/* Why join us */}
       <section className="bg-sand py-24 lg:py-32">

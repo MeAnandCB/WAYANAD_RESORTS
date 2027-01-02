@@ -14,6 +14,8 @@ export default function Upcoming({ events, saved }: { events: Ev[]; saved: strin
   const shown = events.filter((e) => !cat || e.category.slug === cat).slice(0, 6);
 
   if (!events.length) return <p className="rounded-[28px] border border-dashed border-ink/20 p-12 text-center text-charcoal/70">New dates are being planned. Subscribe below to hear first.</p>;
+  // A single program needs no filters or "see all": just its poster, centred.
+  if (events.length === 1) return <div className="mx-auto max-w-md"><EventCard event={events[0]} /></div>;
   return (
     <>
       <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">

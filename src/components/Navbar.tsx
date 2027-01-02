@@ -7,7 +7,7 @@ import { Close, Menu } from "./icons";
 import Logo from "./Logo";
 import { cn } from "@/lib/utils";
 
-const links = [["Experiences", "/events"], ["Camp Sites", "/resorts"], ["Community", "/community"], ["About", "/about"], ["Contact", "/contact"]];
+const links = [["Experiences", "/events"], ["Explore Wayanad", "/explore"], ["Camp Sites", "/resorts"], ["Community", "/community"], ["About", "/about"], ["Contact", "/contact"]];
 
 export default function Navbar({ user }: { user: { name: string; isStaff: boolean } | null }) {
   const path = usePathname();
@@ -24,7 +24,7 @@ export default function Navbar({ user }: { user: { name: string; isStaff: boolea
   useEffect(() => setOpen(false), [path]);
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; }, [open]);
 
-  const overHero = (path === "/" || /^\/(events|resorts)\/[^/]+$/.test(path)) && !scrolled;
+  const overHero = (path === "/" || /^\/(events|resorts|explore)\/[^/]+$/.test(path) || path === "/explore") && !scrolled;
   const logout = async () => { await fetch("/api/auth/logout", { method: "POST" }); router.push("/"); router.refresh(); };
 
   return (
@@ -35,7 +35,7 @@ export default function Navbar({ user }: { user: { name: string; isStaff: boolea
           <Link href="/" className={cn("block shrink-0", overHero && "drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]")} aria-label="മുക്കുറ്റി home">
             <Logo className="h-14" />
           </Link>
-          <nav className="hidden items-center gap-8 text-sm lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-5 whitespace-nowrap text-sm lg:flex xl:gap-8" aria-label="Main">
             {links.map(([l, h]) => <Link key={h} href={h} className={cn("link-u", path.startsWith(h) && "after:scale-x-100")}>{l}</Link>)}
           </nav>
           <div className="hidden items-center gap-3 lg:flex">

@@ -33,13 +33,17 @@ async function main() {
     title: "ഇത്തിരി നേരം ഒത്തിരി കാര്യം", slug, status: "PUBLISHED", isComingSoon: true, isFeatured: true,
     summary: "പാട്ടും കഥകളുമായി വയനാട്ടിൽ കൂടിയാലോ",
     description: "നമുക്കൊന്ന് വയനാട്ടിൽ കൂടിയാലോ? A get-together in Wayanad with trekking, campfire, music and stories. Dates will be announced soon.",
-    coverImage: "/images/program/ithiri-neram-poster.jpg",
+    coverImage: "/images/program/camp-coming-soon.jpg",
     // Date and seats are placeholders, hidden while isComingSoon is on. Set the real values in Admin before turning it off.
     startDate: new Date("2099-01-01T00:00:00+05:30"), pricePerPerson: 1699, maxParticipants: 0, durationDays: 2, durationNights: 1,
     categoryId: category.id, resortId: venue.id,
     activities: ["Welcome drink", "Group gathering sessions", "Tea and snacks", "Trekking and exploration", "Campfire and music", "Storytelling sessions", "Night jamming", "Dinner and breakfast"],
     amenities: [],
-    media: { create: { type: "IMAGE", url: "/images/program/wayanadil-koodiyalo-poster.jpg", caption: "പാട്ടും കഥകളുമായി വയനാട്ടിൽ കൂടിയാലോ" } },
+    // The posters shown on the program page, newest first.
+    media: { create: [
+      { type: "IMAGE", url: "/images/program/ithiri-neram-poster.jpg", caption: "ഇത്തിരി നേരം ഒത്തിരി കാര്യം", createdAt: new Date("2026-12-31T10:00:00Z") },
+      { type: "IMAGE", url: "/images/program/wayanadil-koodiyalo-poster.jpg", caption: "പാട്ടും കഥകളുമായി വയനാട്ടിൽ കൂടിയാലോ", createdAt: new Date("2026-12-31T09:00:00Z") },
+    ] },
   } });
 }
 main().finally(() => db.$disconnect());

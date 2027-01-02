@@ -2,7 +2,6 @@ import Image from "next/image";
 import Embers from "@/components/Embers";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/motion";
 import { Insta } from "@/components/icons";
-import { inr } from "@/lib/utils";
 
 // Line icons on a 48×48 grid, in the same order as the activities on the posters.
 const icons = [
@@ -45,14 +44,14 @@ function Title({ ml, en, light }: { ml: string; en: string; light?: boolean }) {
   );
 }
 
-type Program = { title: string; coverImage: string; pricePerPerson: number; activities: string[]; media: { type: string; url: string }[] };
+type Program = { title: string; coverImage: string; activities: string[]; media: { type: string; url: string }[] };
 
 /** Detail page for a program that is announced but not yet open for booking. */
 export default function ProgramDetail({ program: p, image, contact }: { program: Program; image: string; contact: { phone: string; whatsapp: string; instagram: string } }) {
-  const price = p.pricePerPerson;
   const tel = contact.phone.replace(/\s/g, "");
   const wa = `https://wa.me/${contact.whatsapp}`;
-  const second = p.media.find((m) => m.type === "IMAGE")?.url ?? p.coverImage;
+  // Posters come from the program's gallery; the cover photo is only used on cards.
+  const [first = p.coverImage, second = first] = p.media.filter((m) => m.type === "IMAGE").map((m) => m.url);
   const poster = (src: string, alt: string, className: string, priority = false) => (
     <a href={src} target="_blank" rel="noopener noreferrer" className={`block overflow-hidden rounded-[32px] shadow-2xl ring-1 ring-cream/20 transition duration-500 hover:rotate-0 ${className}`}>
       <Image src={src} alt={alt} width={1080} height={1350} priority={priority} sizes="(min-width:1024px) 38vw, 90vw" className="h-auto w-full" />
@@ -61,7 +60,7 @@ export default function ProgramDetail({ program: p, image, contact }: { program:
 
   return (
     <article className="bg-cream">
-      {/* Opening: title, price and poster */}
+      {/* Opening: title and poster */}
       <header className="relative overflow-hidden bg-forest-dark text-cream">
         <Image src={image} alt="" fill priority sizes="100vw" className="object-cover opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-b from-forest-dark/70 via-forest-dark/50 to-forest-dark" />
@@ -73,15 +72,14 @@ export default function ProgramDetail({ program: p, image, contact }: { program:
             <p lang="ml" className="mt-4 font-ml text-xl font-medium text-sun sm:text-2xl">പാട്ടും കഥകളുമായി വയനാട്ടിൽ കൂടിയാലോ?</p>
             <p className="mt-2 font-accent text-xl italic text-cream/90 sm:text-2xl">A little escape. A lot of memories.</p>
             <div className="mt-9 flex flex-wrap items-center gap-x-10 gap-y-6">
-              {price > 0 && <div><p className="font-display text-5xl font-extrabold text-sun">{inr(price)}</p><p className="mt-1 text-sm text-cream/80"><span lang="ml" className="font-ml">ഒരാൾക്ക്</span> · per head</p></div>}
-              <div className="border-l border-cream/25 pl-10"><p lang="ml" className="font-ml text-3xl font-bold">വയനാട്</p><p className="mt-1 text-sm text-cream/80">Wayanad, Kerala</p></div>
+              <div><p lang="ml" className="font-ml text-3xl font-bold">വയനാട്</p><p className="mt-1 text-sm text-cream/80">Wayanad, Kerala</p></div>
             </div>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href={wa} target="_blank" rel="noopener noreferrer" className="btn bg-sun text-forest-dark hover:bg-sun-dark">Ask on WhatsApp</a>
               <a href={`tel:${tel}`} className="btn border border-cream/40 hover:bg-cream hover:text-forest-dark">Call {contact.phone}</a>
             </div>
           </Reveal>
-          <Reveal delay={0.15} className="mx-auto w-full max-w-md">{poster(p.coverImage, `${p.title} poster`, "rotate-2", true)}</Reveal>
+          <Reveal delay={0.15} className="mx-auto w-full max-w-md">{poster(first, `${p.title} poster`, "rotate-2", true)}</Reveal>
         </div>
       </header>
 
@@ -151,25 +149,6 @@ export default function ProgramDetail({ program: p, image, contact }: { program:
           </div>
         </div>
       </section>
-
-      {/* Price, as a ticket */}
-      {price > 0 && (
-        <section className="px-5 py-24 lg:py-32">
-          <Reveal className="mx-auto grid max-w-4xl overflow-hidden rounded-[36px] bg-forest text-cream shadow-2xl md:grid-cols-[1.2fr_1fr]">
-            <div className="p-9 sm:p-12">
-              <p lang="ml" className="font-ml text-lg text-cream/85">ക്യാമ്പിങ് അനുഭവം തുടങ്ങുന്നത്</p>
-              <p className="text-sm text-cream/70">Your camping experience starts at</p>
-              <p className="mt-4 font-display text-7xl font-extrabold tracking-tight text-sun sm:text-8xl">{inr(price)}</p>
-              <p className="mt-2 font-bold"><span lang="ml" className="font-ml">ഒരാൾക്ക്</span> · Per head</p>
-            </div>
-            <div className="flex flex-col justify-center border-t-2 border-dashed border-cream/30 p-9 sm:p-12 md:border-l-2 md:border-t-0">
-              <p lang="ml" className="font-ml text-2xl font-bold leading-snug">ഒറ്റ വില.<br />എണ്ണമറ്റ ഓർമ്മകൾ.</p>
-              <p className="mt-2 font-accent text-xl italic text-cream/85">One price. Countless memories.</p>
-              <p className="mt-7 self-start rounded-full border border-sun px-5 py-2 text-sm font-bold text-sun">Coming soon</p>
-            </div>
-          </Reveal>
-        </section>
-      )}
 
       {/* Announcement and contact */}
       <section className="-mb-32 bg-sun px-5 py-24 text-center text-forest-dark">

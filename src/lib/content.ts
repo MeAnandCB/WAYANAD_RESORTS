@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { db } from "./db";
 
 export const DEFAULTS: Record<string, any> = {
@@ -19,10 +20,15 @@ export const DEFAULTS: Record<string, any> = {
   "site.policy": { text: "Free cancellation up to 14 days before the event (full refund minus payment-gateway fees). 7–13 days: 50% refund. Under 7 days: non-refundable, though you may transfer your seat to another guest. If we cancel an event, you receive a full refund." },
 };
 
+// Shared between visitors; saving in Admin clears it through the "content" tag.
+const readBlock = unstable_cache(
+  async (key: string) => (await db.contentBlock.findUnique({ where: { key } }))?.value ?? null,
+  ["content-block"], { tags: ["content"], revalidate: 300 },
+);
+
 export const getContent = cache(async (key: string) => {
   try {
-    const row = await db.contentBlock.findUnique({ where: { key } });
-    return { ...DEFAULTS[key], ...((row?.value as object) ?? {}) } as any;
+    return { ...DEFAULTS[key], ...(((await readBlock(key)) as object) ?? {}) } as any;
   } catch {
     return DEFAULTS[key] as any;
   }

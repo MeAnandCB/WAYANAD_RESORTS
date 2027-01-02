@@ -13,7 +13,7 @@ export default function Footer({ contact }: { contact: { email: string; phone: s
           <p className="mb-5 mt-8 text-sm text-paper/70">Field notes, new dates and first access — once a month.</p>
           <SubscribeForm dark />
         </div>
-        <FooterCol title="Explore" items={[["All experiences", "/events"], ["Camp sites & stays", "/resorts"], ["Community gallery", "/community"]]} />
+        <FooterCol title="Explore" items={[["Explore Wayanad", "/explore"], ["All experiences", "/events"], ["Camp sites & stays", "/resorts"], ["Community gallery", "/community"]]} />
         <FooterCol title="Company" items={[["About us", "/about"], ["Contact", "/contact"], ["My trips", "/account"], ["Sign in", "/login"]]} />
         <div>
           <p className="eyebrow !text-paper/50">Say hello</p>
